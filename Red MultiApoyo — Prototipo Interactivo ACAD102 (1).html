@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Red MultiApoyo — Prototipo Interactivo ACAD102</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{font-family:'Inter',sans-serif}
+.fade-in{animation:fi .25s ease-out}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+<header class="bg-teal-950 text-white shadow-md sticky top-0 z-30">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 font-bold text-sm">RM</div>
+      <div>
+        <h1 class="font-bold text-base sm:text-lg leading-tight">Red MultiApoyo · Prototipo de Primeros Auxilios Psicológicos</h1>
+        <p class="text-xs text-teal-200/80">ACAD102 (NRC 12078) · Menú de decisiones · API + IA · Base de Datos · Ley 21.719</p>
+      </div>
+    </div>
+    <nav class="flex flex-wrap items-center gap-1.5 bg-teal-900/70 p-1 rounded-xl" role="tablist" aria-label="Vistas del prototipo">
+      <button type="button" role="tab" data-tab="child">1. Menú de Observación</button>
+      <button type="button" role="tab" data-tab="arch">2. API y Base de Datos</button>
+      <button type="button" role="tab" data-tab="value">3. Medición de Valor</button>
+      <button type="button" role="tab" data-tab="ethics">4. Ética y Privacidad</button>
+    </nav>
+  </div>
+</header>
+
+<main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+  <div class="mb-4 text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-3.5 py-2">
+    <strong>Prototipo simulado:</strong> no hay servidor ni IA reales. Las respuestas de la API y de la IA son datos de ejemplo generados en el navegador.
+  </div>
+
+  <!-- VISTA 1 -->
+  <section id="view-child" class="fade-in space-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex items-start justify-between gap-2 mb-4">
+          <div>
+            <span class="inline-block text-xs font-semibold uppercase tracking-wider text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full">
+              Adulto observador · Beneficiarios de 9–15 años · Paso <span id="step-num">1</span> de 3
+            </span>
+            <h2 id="child-heading" class="text-xl font-bold text-slate-900 mt-2"></h2>
+            <p id="child-sub" class="text-sm text-slate-500 mt-0.5"></p>
+          </div>
+          <button id="btn-reset" type="button" class="hidden text-xs font-semibold text-slate-500 hover:text-teal-800 underline">Reiniciar</button>
+        </div>
+
+        <div id="step-1-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4"></div>
+
+        <div id="step-2-panel" class="hidden space-y-4 mt-4 fade-in">
+          <div class="p-3.5 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold text-teal-700 uppercase">Rama seleccionada</p>
+              <p id="selected-branch-label" class="font-bold text-slate-900"></p>
+            </div>
+            <span id="selected-branch-cat" class="text-xs font-medium bg-white text-teal-800 px-2.5 py-1 rounded-lg border border-teal-200"></span>
+          </div>
+
+          <div>
+            <p class="text-sm font-semibold text-slate-800 mb-2">¿Qué has observado? (Puedes marcar varias)</p>
+            <div id="sub-options-list" class="grid grid-cols-1 gap-2"></div>
+          </div>
+
+          <div>
+            <p class="text-sm font-semibold text-slate-800 mb-2">Intensidad observada</p>
+            <div class="grid grid-cols-3 gap-2" id="intensity-group"></div>
+          </div>
+
+          <div>
+            <label for="child-note" class="block text-sm font-semibold text-slate-800 mb-1.5">Observación adicional (opcional)</label>
+            <textarea id="child-note" rows="2" maxlength="200" placeholder="Ej: Esta semana llegó cansado y comentó que escucha ruidos en la noche..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+            <p class="text-[11px] text-slate-500 mt-1">Por favor no escribas nombres, direcciones ni teléfonos. En un sistema real, un filtro de datos personales revisaría este texto antes de enviarlo a la IA.</p>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <button id="btn-back-1" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">← Volver</button>
+            <button id="btn-send-api" type="button" class="px-5 py-2.5 rounded-xl bg-teal-800 hover:bg-teal-900 text-white text-sm font-semibold shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed">Procesar con IA vía API →</button>
+          </div>
+        </div>
+
+        <div id="step-3-panel" class="hidden mt-4 p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-3 fade-in">
+          <div class="w-12 h-12 rounded-full bg-emerald-600 text-white flex items-center justify-center mx-auto text-xl font-bold">✓</div>
+          <h3 class="text-lg font-bold text-emerald-950">Observación registrada</h3>
+          <p id="final-msg" class="text-sm text-emerald-800 max-w-md mx-auto"></p>
+          <button id="btn-new-session" type="button" class="mt-2 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition">Probar otro caso en el prototipo</button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3 gap-2">
+            <span class="text-xs font-mono uppercase tracking-wider text-amber-400">Monitor técnico (simulado)</span>
+            <span id="api-status-badge" class="text-xs font-mono px-2 py-0.5 rounded"></span>
+          </div>
+          <div class="space-y-3 text-xs font-mono">
+            <div>
+              <p class="text-slate-400 mb-1">1. Payload enviado a la API (sin datos personales):</p>
+              <pre id="live-payload" class="bg-slate-950 rounded-xl p-3 overflow-x-auto text-teal-300 leading-relaxed"></pre>
+            </div>
+            <div>
+              <p class="text-slate-400 mb-1">2. Perfil estructurado por IA + guardado en BD:</p>
+              <div id="live-ai-output" class="bg-slate-950 rounded-xl p-3 text-slate-300 leading-relaxed min-h-[130px] flex items-center justify-center text-center"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISTA 2 -->
+  <section id="view-arch" class="hidden fade-in space-y-6">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+      <h2 class="text-xl font-bold text-slate-900 mb-1">Flujo técnico: Frontend → API → IA → Base de Datos</h2>
+      <p class="text-sm text-slate-500 mb-5">Cómo Red MultiApoyo conecta la interfaz del niño con el motor de IA y el almacenamiento seguro.</p>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <div class="p-4 rounded-xl bg-teal-50 border border-teal-200"><span class="text-xs font-bold text-teal-700">1. FRONTEND</span><h3 class="font-bold text-slate-900 mt-1">Menú de decisiones</h3><p class="text-xs text-slate-600 mt-1">6 categorías de observación que completa el adulto, con ramificaciones de baja fricción. Captura selecciones sin pedir nombre ni RUT.</p></div>
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200"><span class="text-xs font-bold text-amber-800">2. API REST (HTTPS)</span><h3 class="font-bold text-slate-900 mt-1">Gateway + token</h3><p class="text-xs text-slate-600 mt-1">Valida el token seudónimo y el consentimiento parental antes de invocar al modelo.</p></div>
+        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200"><span class="text-xs font-bold text-indigo-800">3. MOTOR IA (LLM)</span><h3 class="font-bold text-slate-900 mt-1">Clasificador de apoyo</h3><p class="text-xs text-slate-600 mt-1">Transforma la ruta elegida en JSON estructurado: indicadores probables, prioridad y guía para el profesional.</p></div>
+        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200"><span class="text-xs font-bold text-emerald-800">4. BASE DE DATOS</span><h3 class="font-bold text-slate-900 mt-1">PostgreSQL cifrado</h3><p class="text-xs text-slate-600 mt-1">Almacena el perfil separado de la identidad real (AES-256) con acceso exclusivo por rol.</p></div>
+      </div>
+    </div>
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Registros en base de datos (vista profesional)</h3>
+          <p class="text-xs text-slate-500">Los casos que pruebes en el Menú Infantil se agregan aquí (solo mientras la página esté abierta).</p>
+        </div>
+        <span id="db-count" class="text-xs font-semibold bg-teal-100 text-teal-900 px-3 py-1 rounded-full"></span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead><tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
+            <th class="py-2.5 pr-4">Token menor</th><th class="py-2.5 pr-4">Categoría principal</th><th class="py-2.5 pr-4">Indicadores / factores</th><th class="py-2.5 pr-4">Prioridad</th><th class="py-2.5">Acción</th>
+          </tr></thead>
+          <tbody id="db-table-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+      <div id="db-detail-box" class="hidden mt-4 p-4 rounded-xl bg-slate-900 text-slate-100 text-xs font-mono overflow-x-auto fade-in"></div>
+    </div>
+  </section>
+
+  <!-- VISTA 3 -->
+  <section id="view-value" class="hidden fade-in space-y-6">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+      <h2 class="text-xl font-bold text-slate-900 mb-1">Medición del valor — Red MultiApoyo</h2>
+      <p class="text-sm text-slate-500 mb-5">Comparación Hoy vs. Meta, basada en el documento de entrega (Clase 11 · ACAD102). Las metas son hipótesis a validar, no resultados.</p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-4 rounded-xl bg-teal-50 border border-teal-200 space-y-2">
+          <span class="text-xs font-bold uppercase text-teal-800">Niños, niñas y adolescentes (beneficiarios indirectos, 9–15 años)</span>
+          <p class="text-xs text-slate-700"><strong>Hoy:</strong> +41.500 NNA en lista de espera de Protección Especializada (mayo 2026); 1 de cada 4 en pobreza multidimensional (Casen 2024).</p>
+          <p class="text-xs text-emerald-900"><strong>Meta:</strong> -40% duración e intensidad de desregulación en aula (1er trimestre) y +50% bienestar según observación docente y escala del psicólogo.</p>
+          <p class="text-[11px] text-slate-500"><strong>Verificador:</strong> registro cronológico de atención y escala de observación docente.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+          <span class="text-xs font-bold uppercase text-amber-800">Docentes y coordinadores (usuarios principales)</span>
+          <p class="text-xs text-slate-700"><strong>Hoy:</strong> 67% de enfermedades profesionales son trastornos mentales (SUSESO 2023); 60% nunca puede tratar crisis con calma en aula.</p>
+          <p class="text-xs text-emerald-900"><strong>Meta:</strong> -30% percepción de estrés/agobio (Maslach modificada) y +15% recuperación de tiempo de clases.</p>
+          <p class="text-[11px] text-slate-500"><strong>Verificador:</strong> escala Likert (1–5) pre/post y entrevistas de 15 min al primer mes.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
+          <span class="text-xs font-bold uppercase text-indigo-800">Familias y cuidadores (25–60 años)</span>
+          <p class="text-xs text-slate-700"><strong>Hoy:</strong> 70% de apoderados reporta ausentismo laboral por crisis y falta de recursos para psicoterapia privada.</p>
+          <p class="text-xs text-emerald-900"><strong>Meta:</strong> +30% asistencia y participación en reuniones y protocolos de contención en el hogar.</p>
+          <p class="text-[11px] text-slate-500"><strong>Verificador:</strong> encuesta de percepción y satisfacción (Likert 1 a 5).</p>
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-500 mt-4">Recuerda citar la fuente de cada cifra en tu entrega.</p>
+    </div>
+  </section>
+
+  <!-- VISTA 4 -->
+  <section id="view-ethics" class="hidden fade-in space-y-6">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+      <h2 class="text-xl font-bold text-slate-900 mb-1">Protocolo ético y privacidad de datos de menores</h2>
+      <p class="text-sm text-slate-500 mb-6">
+        Resguardo técnico y legal inspirado en la
+        <a href="https://www.bcn.cl/leychile/navegar?idNorma=1209272" target="_blank" rel="noopener noreferrer" class="text-teal-700 font-semibold underline">Ley 21.719 de Chile</a>
+        y la guía de
+        <a href="https://www.unicef.org/innocenti/reports/policy-guidance-ai-children" target="_blank" rel="noopener noreferrer" class="text-teal-700 font-semibold underline">UNICEF sobre IA y niñez</a>.
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><h3 class="font-bold text-slate-900 text-sm">1. Consentimiento parental verificado</h3><p class="text-xs text-slate-600 mt-1.5 leading-relaxed">La Ley 21.719 da protección reforzada a los datos de niños, niñas y adolescentes, y exige la autorización de padres o tutores para los menores según el tramo de edad que fija la ley (<em>verificar artículo y umbral exactos en el texto de BCN</em>). El rango de 9 a 15 años cruza ese tramo, así que conviene definir el consentimiento para cada edad. El registro no se habilita sin él.</p></div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><h3 class="font-bold text-slate-900 text-sm">2. Seudonimización y cifrado por defecto</h3><p class="text-xs text-slate-600 mt-1.5 leading-relaxed">La IA nunca recibe nombres ni RUT: solo un token aleatorio (<code class="bg-slate-200 px-1 rounded">NNA-XXXX</code>), separando identidad y perfil. Los datos de salud, como los de este perfil, requieren cuidado especial.</p></div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><h3 class="font-bold text-slate-900 text-sm">3. La plataforma orienta, el psicólogo decide</h3><p class="text-xs text-slate-600 mt-1.5 leading-relaxed">El sistema entrega primeros auxilios y pre-perfiles orientativos, pero nunca sustituye la atención psicológica profesional ni emite diagnósticos. El niño no usa la aplicación: el adulto registra lo que observa, sin entrevistar ni exponer al menor.</p></div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><h3 class="font-bold text-slate-900 text-sm">4. Minimización y cero uso comercial</h3><p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Se almacenan únicamente las etiquetas necesarias para la sesión. Los datos de menores no se usan para entrenar modelos públicos ni con fines comerciales.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500">
+  Red MultiApoyo · ACAD102 Taller de Innovación y Emprendimiento II (UNAB) · Integrantes: Marcelo Soto, Rodrigo Lopez, Joshua Allende, Javier Gomez, Nicolas Vallejo
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const BRANCHES = [
+  { id:"tristeza", title:"Se ve triste o aislado/a", category:"Regulación Emocional y Apego", emoji:"🌧️",
+    subOptions:["Llora con frecuencia sin motivo claro","Se aísla en recreos o no quiere jugar","Dice que nadie lo escucha o lo entiende","Mencionó que extraña mucho a alguien cercano"],
+    biases:["Aislamiento percibido","Desregulación afectiva","Posible duelo o carencia de apego"],
+    questions:["¿En qué momentos del día aparece más esa sensación de soledad?","¿Con qué adulto o amigo sientes un poco más de confianza?"] },
+  { id:"miedo", title:"Muestra miedo o sobresaltos", category:"Eventos Traumáticos / Hiperalerta", emoji:"⚡",
+    subOptions:["Cuenta pesadillas o duerme mal","Se sobresalta con ruidos fuertes o gritos","Evita quedarse solo en ciertos lugares","Hace referencia a un hecho que lo asustó"],
+    biases:["Respuesta de hipervigilancia","Asociación a evento estresor","Evitación de seguridad"],
+    questions:["¿Hay algún lugar o momento específico donde el miedo aumente?","¿Qué te ayuda a sentirte más seguro cuando aparece ese miedo?"] },
+  { id:"colegio", title:"Problemas con compañeros o en clases", category:"Ámbito Escolar y Pares", emoji:"🎒",
+    subOptions:["Es excluido o molestado por compañeros","Se muestra muy nervioso al exponer o rendir pruebas","Dice que no es bueno en las tareas","Prefiere estar solo en los recreos"],
+    biases:["Posible victimización o bullying","Ansiedad de desempeño","Desconfianza en entorno escolar"],
+    questions:["¿Ocurre más en la sala, en el patio o al salir del colegio?","¿Has podido contarle a algún profesor o inspector?"] },
+  { id:"casa", title:"Tensión en su entorno familiar", category:"Entorno Familiar", emoji:"🏠",
+    subOptions:["Comenta peleas frecuentes entre adultos","Se culpa cuando otros se enojan","Hubo cambios recientes de rutina o vivienda","Se guarda lo que siente para no molestar"],
+    biases:["Sobrecarga por conflicto parental","Autoculpa infantil","Estrés por jornadas extensas"],
+    questions:["¿Qué haces tú habitualmente cuando hay discusiones en casa?","¿Sientes que tienes un espacio tranquilo para ti?"] },
+  { id:"sueno", title:"Cansancio, molestias o poca atención", category:"Sueño, Conducta y Somatización", emoji:"🌙",
+    subOptions:["Se queja seguido de dolor de guata o de cabeza","Llega con sueño o dice que le cuesta dormir","Se enoja rápido por cosas pequeñas","Le cuesta mantener la atención en clases"],
+    biases:["Somatización de estrés crónico","Rumiación nocturna","Baja tolerancia a la frustración"],
+    questions:["¿Desde hace cuántas semanas notas estos dolores o dificultad para dormir?","¿Qué pensamientos aparecen justo antes de acostarte?"] },
+  { id:"algo", title:"Dio señales de que algo le pasó", category:"Contención y Revelación Segura", emoji:"💬",
+    subOptions:["Mencionó un secreto que lo incomoda","Muestra vergüenza o temor al intentar contar algo","No encuentra palabras para explicar lo que pasó","Pidió que alguien lo escuche primero"],
+    biases:["Inhibición por temor o vergüenza","Posible vulneración o evento crítico","Desconfianza en adultos"],
+    questions:["¿Prefieres partir dibujando o respondiendo preguntas cortas?","¿Sientes que contar esto podría traerte algún problema?"],
+    action:"Aviso inmediato al psicólogo/a de turno y activación del protocolo de protección infantil del establecimiento." }
+];
+
+const DEFAULT_MSG = "El registro se guardó de forma segura con un token seudónimo y quedó disponible para el psicólogo. No se informa nada al niño.";
+const SAFE_MSG = "Posible situación de vulneración. No interrogues al niño ni lo presiones a contar, escúchalo con calma, no prometas guardar secreto y avisa hoy al psicólogo o encargado de convivencia. Sigue el protocolo del establecimiento. Orientación: Línea Libre 1515 (verificar que esté vigente).";
+/* Sub-ramas: al marcar una observación aparecen posibles causas */
+const FOLLOWUPS = {
+  "Mencionó un secreto que lo incomoda": ["Alguien le pidió guardarlo y teme romper la promesa","Teme que lo castiguen o lo reten si lo cuenta","Siente que no le van a creer"],
+  "Muestra vergüenza o temor al intentar contar algo": ["Teme la reacción de un adulto","Siente culpa por lo ocurrido","Le cuesta hablar frente a otras personas","Teme que le pase algo a alguien más"],
+  "No encuentra palabras para explicar lo que pasó": ["Le cuesta poner en palabras lo que sintió","Prefiere dibujar o escribir antes que hablar","Se bloquea o se confunde al recordarlo"],
+  "Pidió que alguien lo escuche primero": ["Quiere hablar solo con una persona de confianza","Necesita que lo escuchen sin hacerle preguntas","Quiere saber antes qué pasará con lo que cuente"]
+};
+const INTENSITIES = ["Suave","Moderado","Fuerte"];
+const ACTIVE = "intensity-btn py-2.5 px-3 rounded-xl border-2 border-teal-600 bg-teal-50 text-sm font-semibold text-teal-900 transition";
+const IDLE = "intensity-btn py-2.5 px-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:border-teal-500 transition";
+const BADGE = "text-xs font-mono px-2 py-0.5 rounded ";
+
+const state = {
+  selectedBranch:null, selectedSubs:[], followups:{}, intensity:"Moderado", note:"", token:null,
+  records:[
+    { token:"NNA-2026-018", category:"Ámbito Escolar y Pares", biases:["Posible victimización o bullying","Desconfianza en entorno escolar"], priority:"Media", consent:true,
+      summary:"Menor de 9 años reporta exclusión en recreos y frustración moderada en aula.", questions:["¿Ocurre más en la sala o en el patio?","¿Has hablado con algún docente?"] },
+    { token:"NNA-2026-032", category:"Eventos Traumáticos / Hiperalerta", biases:["Respuesta de hipervigilancia","Rumiación nocturna"], priority:"Alta", consent:true,
+      summary:"Menor de 11 años refiere pesadillas frecuentes e hiperalerta en el hogar.", questions:["¿Qué te ayuda a sentirte seguro?","¿Con qué frecuencia despiertas en la noche?"] }
+  ]
+};
+
+const nextToken = () => "NNA-2026-" + String(41 + state.records.length).padStart(3, "0");
+const setBadge = (text, cls) => { $("api-status-badge").textContent = text; $("api-status-badge").className = BADGE + cls; };
+
+/* Pestañas */
+function switchTab(tab) {
+  document.querySelectorAll("[data-tab]").forEach(btn => {
+    const on = btn.dataset.tab === tab;
+    $("view-" + btn.dataset.tab).classList.toggle("hidden", !on);
+    btn.setAttribute("aria-selected", on);
+    btn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition " +
+      (on ? "bg-amber-500 text-slate-950" : "text-teal-100 hover:bg-teal-800");
+  });
+  if (tab === "arch") renderDbTable();
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+/* Paso 1 */
+function renderStep1() {
+  const grid = $("step-1-grid");
+  grid.innerHTML = "";
+  BRANCHES.forEach(b => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "text-left p-4 rounded-xl border border-slate-200 hover:border-teal-600 hover:bg-teal-50/60 transition flex items-start gap-3 group";
+    card.innerHTML = `<span class="text-2xl leading-none mt-0.5">${b.emoji}</span><div><p class="font-bold text-sm text-slate-900 group-hover:text-teal-900">${b.title}</p><p class="text-xs text-slate-500 mt-0.5">${b.category}</p></div>`;
+    card.addEventListener("click", () => selectBranch(b));
+    grid.appendChild(card);
+  });
+}
+
+/* Termómetro */
+function renderIntensity() {
+  const g = $("intensity-group");
+  g.innerHTML = "";
+  INTENSITIES.forEach(level => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = level;
+    btn.className = level === state.intensity ? ACTIVE : IDLE;
+    btn.addEventListener("click", () => { state.intensity = level; renderIntensity(); updateLivePayload(); });
+    g.appendChild(btn);
+  });
+}
+
+function selectBranch(branch) {
+  state.selectedBranch = branch;
+  state.selectedSubs = [];            // nada viene preseleccionado
+  state.followups = {};
+  state.intensity = "Moderado";
+  state.note = "";
+  state.token = nextToken();          // mismo token en monitor y registro
+  $("child-note").value = "";
+
+  $("step-num").textContent = "2";
+  $("child-heading").textContent = "Detalla lo observado";
+  $("child-sub").textContent = "Esto ayuda al psicólogo a orientar el acompañamiento.";
+  $("step-1-grid").classList.add("hidden");
+  $("step-2-panel").classList.remove("hidden");
+  $("step-3-panel").classList.add("hidden");
+  $("btn-reset").classList.remove("hidden");
+  $("selected-branch-label").textContent = branch.emoji + " " + branch.title;
+  $("selected-branch-cat").textContent = branch.category;
+
+  renderSubOptions();
+  renderIntensity();
+  updateLivePayload();
+}
+
+function renderSubOptions() {
+  const list = $("sub-options-list");
+  list.innerHTML = "";
+  state.selectedBranch.subOptions.forEach(opt => {
+    const checked = state.selectedSubs.includes(opt);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("aria-pressed", checked);
+    btn.className = checked
+      ? "text-left px-3.5 py-2.5 rounded-xl border-2 border-teal-600 bg-teal-50 text-sm font-medium text-teal-950 flex items-center justify-between transition"
+      : "text-left px-3.5 py-2.5 rounded-xl border border-slate-200 hover:border-teal-400 text-sm text-slate-700 flex items-center justify-between transition";
+    btn.innerHTML = `<span>${opt}</span><span class="text-xs font-bold">${checked ? "✓" : "+"}</span>`;
+    btn.addEventListener("click", () => {
+      if (checked) delete state.followups[opt];
+      state.selectedSubs = checked ? state.selectedSubs.filter(s => s !== opt) : [...state.selectedSubs, opt];
+      renderSubOptions();
+      updateLivePayload();
+    });
+    list.appendChild(btn);
+    const fu = FOLLOWUPS[opt];
+    if (checked && fu) {
+      const box = document.createElement("div");
+      box.className = "ml-4 pl-3 border-l-2 border-teal-200 space-y-1.5 fade-in";
+      box.innerHTML = '<p class="text-xs font-semibold text-slate-600">¿A qué podría deberse? (opcional, puedes marcar varias)</p>';
+      fu.forEach(f => {
+        const on = (state.followups[opt] || []).includes(f);
+        const b2 = document.createElement("button");
+        b2.type = "button";
+        b2.setAttribute("aria-pressed", on);
+        b2.className = on
+          ? "w-full text-left px-3 py-2 rounded-lg border-2 border-teal-600 bg-teal-50 text-xs font-medium text-teal-950 flex justify-between"
+          : "w-full text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-teal-400 text-xs text-slate-700 flex justify-between";
+        b2.innerHTML = `<span>→ ${f}</span><span class="font-bold">${on ? "✓" : "+"}</span>`;
+        b2.addEventListener("click", () => {
+          const cur = state.followups[opt] || [];
+          state.followups[opt] = on ? cur.filter(x => x !== f) : [...cur, f];
+          renderSubOptions();
+          updateLivePayload();
+        });
+        box.appendChild(b2);
+      });
+      list.appendChild(box);
+    }
+  });
+  $("btn-send-api").disabled = state.selectedSubs.length === 0;
+}
+
+$("child-note").addEventListener("input", e => { state.note = e.target.value; updateLivePayload(); });
+
+function updateLivePayload() {
+  const payload = {
+    endpoint: "POST /api/v1/triage/analyze",
+    project: "Red MultiApoyo",
+    child_token: state.token || "(se genera al elegir)",
+    consent_guardian: true,
+    reported_by: "adult_observer",
+    branch_id: state.selectedBranch ? state.selectedBranch.id : null,
+    selected_factors: state.selectedSubs,
+    follow_up_details: state.followups,
+    intensity: state.intensity,
+    free_note_present: Boolean(state.note.trim())
+  };
+  $("live-payload").textContent = JSON.stringify(payload, null, 2);
+  if (state.selectedBranch) setBadge("Listo para enviar (simulado)", "bg-amber-500/20 text-amber-300");
+  else setBadge("Esperando selección", "bg-slate-800 text-slate-300");
+}
+
+function resetChildFlow() {
+  state.selectedBranch = null;
+  state.selectedSubs = [];
+  state.note = "";
+  state.intensity = "Moderado";
+  state.token = null;
+  state.followups = {};
+  $("step-num").textContent = "1";
+  $("child-heading").textContent = "¿Qué has observado en el niño o la niña?";
+  $("child-sub").textContent = "Registra lo que observas. Es una orientación, no un diagnóstico, y el niño no usa la aplicación.";
+  $("step-1-grid").classList.remove("hidden");
+  $("step-2-panel").classList.add("hidden");
+  $("step-3-panel").classList.add("hidden");
+  $("btn-reset").classList.add("hidden");
+  $("live-ai-output").className = "bg-slate-950 rounded-xl p-3 text-slate-300 leading-relaxed min-h-[130px] flex items-center justify-center text-center";
+  $("live-ai-output").textContent = "Selecciona una opción en el menú izquierdo y envíala para ver cómo la IA estructura los indicadores y guarda el perfil.";
+  updateLivePayload();
+}
+["btn-back-1","btn-reset","btn-new-session"].forEach(id => $(id).addEventListener("click", resetChildFlow));
+
+$("btn-send-api").addEventListener("click", () => {
+  const b = state.selectedBranch;
+  if (!b || state.selectedSubs.length === 0) return;
+  const out = $("live-ai-output");
+  setBadge("Procesando (simulado)...", "bg-indigo-500/30 text-indigo-200");
+  out.className = "bg-slate-950 rounded-xl p-3 text-slate-300 leading-relaxed min-h-[130px] flex items-center justify-center text-center";
+  out.innerHTML = `<div class="text-indigo-300 animate-pulse">Simulando llamada a la API de IA y estructurando el perfil...</div>`;
+
+  setTimeout(() => {
+    const priority = (state.intensity === "Fuerte" || b.id === "algo" || b.id === "miedo") ? "Alta"
+                   : (state.intensity === "Moderado" ? "Media" : "Baja");
+    const token = state.token;
+    state.records.unshift({
+      token, category:b.category, biases:b.biases, priority, consent:true,
+      summary:`Rama '${b.title}' (${state.intensity}). Factores: ${state.selectedSubs.join("; ")}.${Object.values(state.followups).flat().length ? " Posibles causas: " + Object.values(state.followups).flat().join("; ") + "." : ""}`,
+      questions:b.questions, ...(b.action ? { action:b.action } : {})
+    });
+
+    setBadge("201 Created (simulado)", "bg-emerald-500/20 text-emerald-300");
+    out.className = "bg-slate-950 rounded-xl p-3 text-slate-200 leading-relaxed text-left space-y-2";
+    out.innerHTML = `
+      <div class="flex items-center justify-between border-b border-slate-800 pb-1.5 gap-2">
+        <span class="text-emerald-400 font-bold">Perfil guardado: ${token}</span>
+        <span class="px-2 py-0.5 rounded text-[11px] ${priority === "Alta" ? "bg-rose-500/20 text-rose-300" : "bg-amber-500/20 text-amber-300"}">Prioridad ${priority}</span>
+      </div>
+      <p><span class="text-slate-400">Categoría:</span> ${b.category}</p>
+      <p><span class="text-slate-400">Indicadores probables:</span> ${b.biases.join(" · ")}</p>
+      <p><span class="text-slate-400">Guía profesional:</span> ${b.questions[0]}</p>
+      ${b.action ? `<p class="text-rose-300"><span class="text-slate-400">Acción:</span> ${b.action}</p>` : ""}`;
+
+    $("final-msg").textContent = b.id === "algo" ? SAFE_MSG : DEFAULT_MSG;
+    $("step-num").textContent = "3";
+    $("step-2-panel").classList.add("hidden");
+    $("step-3-panel").classList.remove("hidden");
+  }, 450);
+});
+
+/* Tabla BD */
+function renderDbTable() {
+  $("db-count").textContent = `${state.records.length} perfiles cifrados`;
+  const tbody = $("db-table-body");
+  tbody.innerHTML = "";
+  state.records.forEach((rec, idx) => {
+    const color = rec.priority === "Alta" ? "bg-rose-100 text-rose-800" : (rec.priority === "Media" ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800");
+    const tr = document.createElement("tr");
+    tr.className = "hover:bg-slate-50";
+    tr.innerHTML = `
+      <td class="py-3 pr-4 font-mono text-xs font-semibold text-slate-900">${rec.token}</td>
+      <td class="py-3 pr-4 text-slate-700">${rec.category}</td>
+      <td class="py-3 pr-4 text-xs text-slate-600">${rec.biases.join(", ")}</td>
+      <td class="py-3 pr-4"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${color}">${rec.priority}</span></td>
+      <td class="py-3"><button type="button" data-idx="${idx}" class="view-rec-btn text-xs font-semibold text-teal-700 hover:underline">Ver JSON</button></td>`;
+    tbody.appendChild(tr);
+  });
+  document.querySelectorAll(".view-rec-btn").forEach(btn => btn.addEventListener("click", () => {
+    const box = $("db-detail-box");
+    box.classList.remove("hidden");
+    box.textContent = JSON.stringify(state.records[Number(btn.dataset.idx)], null, 2);
+  }));
+}
+
+renderStep1();
+resetChildFlow();
+switchTab("child");
+</script>
+</body>
+</html>
